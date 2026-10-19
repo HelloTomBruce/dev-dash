@@ -107,7 +107,12 @@ function ConfirmDialog({
           </p>
         )}
         <div className="mt-5 flex justify-end gap-2">
-          <Button variant="outline" size="sm" onClick={() => onSettle(false)}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onSettle(false)}
+            className="border-zinc-700 bg-zinc-800 text-zinc-300 hover:bg-zinc-700 hover:text-zinc-100 hover:border-zinc-600"
+          >
             {options.cancelLabel ?? "取消"}
           </Button>
           <Button

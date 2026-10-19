@@ -14,7 +14,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="zh-CN"
-      className={cn("h-full", "antialiased", GeistSans.variable, GeistMono.variable, "font-sans")}
+      className={cn("h-full", "dark", "antialiased", GeistSans.variable, GeistMono.variable, "font-sans")}
     >
       <body className="min-h-full bg-zinc-950 text-zinc-100">
         <ConfirmProvider>{children}</ConfirmProvider>
