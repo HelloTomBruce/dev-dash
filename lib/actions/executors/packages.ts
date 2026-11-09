@@ -8,7 +8,14 @@ import {
   validatePythonVersion,
   validateVersion,
 } from "../validators";
-import { getNpmGlobal, getPnpmGlobal, getUvPythons, getUvTools } from "../caches";
+import {
+  getNpmGlobal,
+  getPnpmGlobal,
+  getUvPythons,
+  getUvTools,
+  getPipInstalled,
+  invalidatePipInstalledCache,
+} from "../caches";
 
 /** 包管理与工具链升级/安装类动作：brew / node / npm / pnpm / pip / uv / rust / gem */
 export const packageExecutors: Record<string, ActionExecutor> = {
@@ -68,6 +75,46 @@ export const packageExecutors: Record<string, ActionExecutor> = {
   // ---- pip / uv ----
   "pip.outdated": () =>
     exec("pip.outdated", `pip3 list --outdated --disable-pip-version-check`, 60_000, { okIfOutput: true }),
+  "pip.install": async (p) => {
+    const name = validatePypiName(p);
+    const res = await exec("pip.install", `pip3 install --break-system-packages ${name}`, 300_000);
+    invalidatePipInstalledCache();
+    return res;
+  },
+  "pip.upgrade": async (p) => {
+    const name = validatePypiName(p);
+    const installed = await getPipInstalled();
+    const normalized = name.toLowerCase().replace(/[-_.]+/g, "-");
+    if (!installed.has(name.toLowerCase()) && !installed.has(normalized)) {
+      throw new Error(`未安装的 pip 包: ${name}`);
+    }
+    const res = await exec("pip.upgrade", `pip3 install --upgrade --break-system-packages ${name}`, 300_000);
+    invalidatePipInstalledCache();
+    return res;
+  },
+  "pip.upgrade-all": async () => {
+    const res = await exec(
+      "pip.upgrade-all",
+      `pip3 list --outdated --format=json --disable-pip-version-check 2>/dev/null | python3 -c 'import json, sys, subprocess; pkgs = [x["name"] for x in json.load(sys.stdin)]; sys.exit(subprocess.run(["pip3", "install", "--upgrade", "--break-system-packages"] + pkgs).returncode if pkgs else 0)'`,
+      600_000,
+      { okIfOutput: true }
+    );
+    invalidatePipInstalledCache();
+    return res;
+  },
+  "pip.uninstall": async (p) => {
+    const name = validatePypiName(p);
+    const installed = await getPipInstalled();
+    const normalized = name.toLowerCase().replace(/[-_.]+/g, "-");
+    if (!installed.has(name.toLowerCase()) && !installed.has(normalized)) {
+      throw new Error(`未安装的 pip 包: ${name}`);
+    }
+    const res = await exec("pip.uninstall", `pip3 uninstall -y --break-system-packages ${name}`, 120_000);
+    invalidatePipInstalledCache();
+    return res;
+  },
+  "pip.cache-purge": () =>
+    exec("pip.cache-purge", `pip3 cache purge`, 60_000, { okIfOutput: true }),
   "uv.tool-upgrade-all": () => exec("uv.tool-upgrade-all", `uv tool upgrade --all`, 300_000, { okIfOutput: true }),
   "uv.tool-upgrade": async (p) => {
     const name = validatePypiName(p);

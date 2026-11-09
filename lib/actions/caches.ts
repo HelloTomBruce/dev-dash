@@ -105,3 +105,35 @@ export async function getPnpmGlobal(): Promise<Set<string>> {
   pnpmGlobalCache = { at: Date.now(), names };
   return names;
 }
+
+/** pip 已装包缓存 */
+let pipInstalledCache: { at: number; names: Set<string> } | null = null;
+
+export function invalidatePipInstalledCache(): void {
+  pipInstalledCache = null;
+}
+
+export async function getPipInstalled(): Promise<Set<string>> {
+  if (pipInstalledCache && Date.now() - pipInstalledCache.at < 30_000) {
+    return pipInstalledCache.names;
+  }
+  const res = await run(
+    `pip3 list --format=json --disable-pip-version-check 2>/dev/null || pip list --format=json --disable-pip-version-check`,
+    30_000
+  );
+  const names = new Set<string>();
+  try {
+    const list = JSON.parse(res.stdout.trim() || "[]") as Array<{ name?: string }>;
+    for (const item of list) {
+      if (item.name) {
+        names.add(item.name.toLowerCase());
+        // PyPI 规范：连字符与下划线等价
+        names.add(item.name.toLowerCase().replace(/[-_.]+/g, "-"));
+      }
+    }
+  } catch {
+    /* 保持空集合 */
+  }
+  pipInstalledCache = { at: Date.now(), names };
+  return names;
+}

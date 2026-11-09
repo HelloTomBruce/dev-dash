@@ -116,11 +116,11 @@ export function validateNpmName(params: Record<string, string> | undefined): str
   return n;
 }
 
-/** 校验 pypi 包名（uv 工具用） */
+/** 校验 pypi 包名（pip / uv 工具用） */
 const PYPI_NAME_RE = /^[a-zA-Z0-9]([a-zA-Z0-9._-]*[a-zA-Z0-9])?$/;
 
 export function validatePypiName(params: Record<string, string> | undefined): string {
-  const n = params?.name?.trim();
+  const n = (params?.name ?? params?.pkg)?.trim();
   if (!n || n.length > 214 || !PYPI_NAME_RE.test(n)) {
     throw new Error(`非法包名: ${n ?? "(空)"}`);
   }

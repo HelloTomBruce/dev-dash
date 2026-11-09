@@ -118,4 +118,36 @@ export const workspaceExecutors: Record<string, ActionExecutor> = {
       durationMs: Date.now() - start,
     };
   },
+
+  "pip.set-index": async (p) => {
+    const start = Date.now();
+    const url = p?.url?.trim();
+    if (!url) {
+      const res = await run("pip3 config unset global.index-url", 4000);
+      return {
+        ok: res.ok,
+        actionId: "pip.set-index",
+        command: "pip3 config unset global.index-url",
+        output: res.ok ? "已还原 pip 默认官方源 (https://pypi.org/simple)" : res.stdout,
+        error: res.ok ? null : res.stderr,
+        durationMs: Date.now() - start,
+      };
+    }
+
+    if (!url.startsWith("http://") && !url.startsWith("https://")) {
+      throw new Error("镜像源地址必须以 http:// 或 https:// 开头");
+    }
+
+    const cmd = `pip3 config set global.index-url ${shQuote(url)}`;
+    const res = await run(cmd, 4000);
+
+    return {
+      ok: res.ok,
+      actionId: "pip.set-index",
+      command: cmd,
+      output: res.ok ? `已成功设置 pip 镜像源为: ${url}` : res.stdout,
+      error: res.ok ? null : (res.stderr || "设置 pip 镜像源失败"),
+      durationMs: Date.now() - start,
+    };
+  },
 };

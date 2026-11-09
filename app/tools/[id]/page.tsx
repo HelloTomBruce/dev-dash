@@ -15,6 +15,7 @@ import { GhPanel } from "@/components/panels/gh/gh-panel";
 import { NginxDetailPanel } from "@/components/panels/nginx-panel";
 import { GitPanel } from "@/components/panels/git-panel";
 import { PythonPanel } from "@/components/panels/python-panel";
+import { PipDetailPanel } from "@/components/panels/pip-panel";
 
 export default function ToolDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -25,6 +26,7 @@ export default function ToolDetailPage() {
   if (id === "npm") return <NpmDetailPanel />;
   if (id === "uv") return <UvDetailPanel />;
   if (id === "pnpm") return <PnpmDetailPanel />;
+  if (id === "pip") return <PipDetailPanel />;
   if (id === "apple-container") return <ContainerDetailPanel />;
   if (id === "gh") return <GhPanel />;
   if (id === "nginx") return <NginxDetailPanel />;

@@ -62,6 +62,12 @@ export const ACTION_META: Record<string, ActionMeta> = {
   "pnpm.store-prune": { id: "pnpm.store-prune", label: "清理 store 无引用内容", level: "careful", async: true },
   // pip
   "pip.outdated": { id: "pip.outdated", label: "检查过期包", level: "safe" },
+  "pip.install": { id: "pip.install", label: "安装 Python 包", level: "careful" },
+  "pip.upgrade": { id: "pip.upgrade", label: "升级 Python 包", level: "careful" },
+  "pip.upgrade-all": { id: "pip.upgrade-all", label: "升级所有过期包", level: "careful", async: true },
+  "pip.uninstall": { id: "pip.uninstall", label: "卸载 Python 包", level: "dangerous" },
+  "pip.cache-purge": { id: "pip.cache-purge", label: "清理 pip 缓存", level: "safe" },
+  "pip.set-index": { id: "pip.set-index", label: "配置 pip 镜像源", level: "careful" },
   // uv
   "uv.tool-upgrade-all": { id: "uv.tool-upgrade-all", label: "升级所有 uv 工具", level: "careful", async: true },
   "uv.tool-upgrade": { id: "uv.tool-upgrade", label: "升级 uv 工具", level: "careful" },
@@ -123,7 +129,7 @@ export const SERVICE_ACTIONS: Record<
 };
 
 /** 拥有专属详情页的工具 */
-export const DETAIL_PAGES: string[] = ["n", "psql", "redis", "brew", "npm", "uv", "pnpm", "apple-container", "gh", "nginx", "git", "python"];
+export const DETAIL_PAGES: string[] = ["n", "psql", "redis", "brew", "npm", "uv", "pnpm", "pip", "apple-container", "gh", "nginx", "git", "python"];
 
 /** 卡片操作菜单中的一项 */
 export interface ToolActionDef {
@@ -186,6 +192,7 @@ export const TOOL_ACTIONS: Record<string, ToolActionDef[]> = {
   ],
   pip: [
     { key: "pip.outdated", label: "检查过期包", level: "safe", actionId: "pip.outdated", showOutput: true },
+    { key: "pip.cache-purge", label: "清理 pip 缓存", level: "safe", actionId: "pip.cache-purge", showOutput: true },
   ],
   uv: [
     { key: "uv.tool-upgrade-all", label: "升级所有 uv 工具", level: "careful", actionId: "uv.tool-upgrade-all", refreshAfter: true },
