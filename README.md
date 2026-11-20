@@ -107,6 +107,33 @@ npm run dev                # 默认端口 3100
 - 版本展示 + 一键复制路径，清单列表点击复制 `name@version`
 - 扫描缓存 60s（缓存命中 < 5ms），清单按需加载 + 60s 缓存，支持手动强制刷新
 
+### 手机远程控制（P8）
+
+用手机浏览器（任意网络位置）远程控制这台 Mac：**服务启停**（PostgreSQL / Redis / MySQL / Nginx / Apple Container）+ **macOS 应用启动 / 退出 / 强制退出**（应用名白名单 = 本机已装 `.app`，可搜索、可收藏置顶）。
+
+**开启步骤：**
+
+1. 本机仪表盘 → 头部「远程控制」→ 生成配对令牌（存于 `~/.dev-dash/config.json`，600 权限）
+2. 以远程模式启动服务（默认脚本仍只绑 localhost，不开启即无任何暴露面）：
+   ```bash
+   npm run dev:remote        # 开发（绑定 0.0.0.0:3100）
+   npm run start:remote      # 生产
+   ```
+3. 手机访问（三选一）：
+   - **外网（推荐）**：Mac 与手机同装 [Tailscale](https://tailscale.com) 并登录同一账号，手机用 `100.x.y.z` 地址（WireGuard 加密，无需公网端口）
+   - 局域网：同一 WiFi 下用 `192.168.x.x` 地址
+   - 扫描面板上的二维码（URL 携带令牌，打开即自动配对），或手动输入令牌
+4. 配对一次长期有效（HttpOnly Cookie，90 天）；远程页面 15s 自动刷新
+
+**安全模型：**
+
+- 默认绑定 `127.0.0.1`，未开启远程模式时与外部完全隔离（桌面端体验不变）
+- 全局鉴权代理（`proxy.ts`）：非本机请求一律要求有效会话，否则 API 返回 401、页面重定向 `/remote`
+- 动作仍走白名单注册表（`lib/actions/registry.ts`）：应用名必须命中本机扫描结果，参数经校验/转义，不接受任意命令
+- 配对接口恒时比较 + 按来源限流（5 分钟 10 次），防爆破
+- 重新生成令牌 / 停用远程控制 即刻吊销所有已配对设备
+- 注意：局域网 HTTP 为明文（Tailscale 路径全程加密），公共 WiFi 下建议走 Tailscale
+
 ## 架构
 
 ```
@@ -162,5 +189,6 @@ commandDetector({
 - [x] P7a：全局端口占用监控 (Port Inspector) 与进程一键安全释放
 - [x] P7b：开发磁盘清理助手 (Dev Cleaner)
 - [x] P7c：PATH 与版本遮蔽冲突诊断 (Environment Doctor)
+- [x] P8：手机远程控制（配对令牌 + 全局鉴权代理 + /remote 移动端页面 + macOS 应用启停）
 - [x] P7d：Git 专属深度面板 (`/tools/git`)：本地仓库雷达、SSH 密钥管理与全局配置
 - [x] P7e：Python 多环境深度面板 (`/tools/python`) 与虚拟环境集中清理

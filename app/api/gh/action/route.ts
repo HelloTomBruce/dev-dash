@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ghActionExecutors } from "@/lib/gh/actions";
 import { GH_ACTION_META } from "@/lib/gh/action-meta";
-import { isLocalRequest } from "@/lib/http/local-guard";
+import { isTrustedRequest } from "@/lib/http/local-guard";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -9,13 +9,13 @@ export const dynamic = "force-dynamic";
 /**
  * gh 受控写操作接口。
  * 安全模型（与 /api/action 对齐但白名单独立）：
- *  - 仅 localhost 来源
+ *  - 来源限制：本机 localhost，或已完成配对的远程设备（isTrustedRequest）
  *  - 只允许 ghActionExecutors 注册的固定动作
  *  - 参数校验失败返回 400（validate.ts 抛错）
  */
 export async function POST(request: Request) {
-  if (!isLocalRequest(request)) {
-    return NextResponse.json({ error: "仅允许 localhost 调用" }, { status: 403 });
+  if (!isTrustedRequest(request)) {
+    return NextResponse.json({ error: "仅允许 localhost 或已配对的远程设备调用" }, { status: 403 });
   }
 
   let body: { id?: string; params?: Record<string, string> };

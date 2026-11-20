@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { ACTION_META } from "@/lib/actions/meta";
 import { actionExecutors } from "@/lib/actions/registry";
 import { createTask, updateTask } from "@/lib/tasks/registry";
-import { isLocalRequest } from "@/lib/http/local-guard";
+import { isTrustedRequest } from "@/lib/http/local-guard";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,14 +11,14 @@ export const dynamic = "force-dynamic";
  * 受控操作接口。
  * 安全模型：
  *   - 白名单动作（actionExecutors），不执行任意命令
- *   - 仅接受 localhost 来源（本应用只应绑定 localhost）
+ *   - 来源限制：本机 localhost，或已完成配对的远程设备（isTrustedRequest）
  *
  * 异步任务：标记 async: true 的动作立即返回 taskId，后台执行。
  * 前端通过 /api/tasks/[taskId] 轮询状态。
  */
 export async function POST(request: Request) {
-  if (!isLocalRequest(request)) {
-    return NextResponse.json({ error: "仅允许 localhost 调用" }, { status: 403 });
+  if (!isTrustedRequest(request)) {
+    return NextResponse.json({ error: "仅允许 localhost 或已配对的远程设备调用" }, { status: 403 });
   }
 
   let body: { id?: string; params?: Record<string, string> };

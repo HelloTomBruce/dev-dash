@@ -94,6 +94,10 @@ export const ACTION_META: Record<string, ActionMeta> = {
   // python
   "python.del-venv": { id: "python.del-venv", label: "删除项目虚拟环境", level: "dangerous" },
   "python.set-pip-index": { id: "python.set-pip-index", label: "配置 pip 全局镜像源", level: "careful" },
+  // macOS 应用（远程控制）
+  "app.launch": { id: "app.launch", label: "启动应用", level: "safe" },
+  "app.quit": { id: "app.quit", label: "退出应用", level: "safe" },
+  "app.force-quit": { id: "app.force-quit", label: "强制退出应用", level: "dangerous" },
 };
 
 export interface ServiceActionRef {

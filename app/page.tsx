@@ -7,9 +7,10 @@ import { InventoryDrawer } from "@/components/inventory-drawer";
 import { PortInspectorDrawer } from "@/components/port-inspector-drawer";
 import { DevCleanerDrawer } from "@/components/dev-cleaner-drawer";
 import { DoctorDrawer } from "@/components/doctor-drawer";
+import { RemoteDrawer } from "@/components/remote/remote-drawer";
 import { CommandPalette } from "@/components/command-palette";
 import { CategoryIcon } from "@/components/icons";
-import { PlugsIcon, BroomIcon, StethoscopeIcon, MagnifyingGlassIcon, DownloadSimpleIcon } from "@phosphor-icons/react";
+import { PlugsIcon, BroomIcon, StethoscopeIcon, MagnifyingGlassIcon, DownloadSimpleIcon, DeviceMobileIcon } from "@phosphor-icons/react";
 import { CATEGORY_META, type Category } from "@/lib/detectors/types";
 import { INVENTORY_META, type InventoryMeta } from "@/lib/inventories/meta";
 import { COMMON_ACTIONS, TOOL_ACTIONS, SERVICE_ACTIONS, type ToolActionDef } from "@/lib/actions/meta";
@@ -35,6 +36,7 @@ export default function Home() {
   const [portDrawerOpen, setPortDrawerOpen] = useState(false);
   const [cleanerDrawerOpen, setCleanerDrawerOpen] = useState(false);
   const [doctorDrawerOpen, setDoctorDrawerOpen] = useState(false);
+  const [remoteDrawerOpen, setRemoteDrawerOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
 
   const {
@@ -69,6 +71,7 @@ export default function Home() {
   const openPorts = useCallback(() => setPortDrawerOpen(true), []);
   const openCleaner = useCallback(() => setCleanerDrawerOpen(true), []);
   const openDoctor = useCallback(() => setDoctorDrawerOpen(true), []);
+  const openRemote = useCallback(() => setRemoteDrawerOpen(true), []);
 
   const paletteItems = usePaletteItems({
     data,
@@ -148,6 +151,12 @@ export default function Home() {
             className="flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-300 transition-colors hover:border-zinc-500 hover:text-white"
           >
             <StethoscopeIcon size={15} weight="regular" /> 环境体检
+          </button>
+          <button
+            onClick={openRemote}
+            className="flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-300 transition-colors hover:border-zinc-500 hover:text-white"
+          >
+            <DeviceMobileIcon size={15} weight="regular" /> 远程控制
           </button>
           <label className="flex cursor-pointer select-none items-center gap-2 text-xs text-zinc-400">
             <input
@@ -311,6 +320,11 @@ export default function Home() {
         <DoctorDrawer
           onClose={() => setDoctorDrawerOpen(false)}
         />
+      )}
+
+      {/* 远程控制设置抽屉 */}
+      {remoteDrawerOpen && (
+        <RemoteDrawer onClose={() => setRemoteDrawerOpen(false)} />
       )}
 
       {/* 操作执行结果弹窗 */}

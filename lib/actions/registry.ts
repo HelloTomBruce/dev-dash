@@ -1,4 +1,5 @@
 import type { ActionExecutor } from "./types";
+import { appExecutors } from "./executors/app";
 import { databaseExecutors } from "./executors/database";
 import { packageExecutors } from "./executors/packages";
 import { serviceExecutors } from "./executors/service";
@@ -15,6 +16,7 @@ import { workspaceExecutors } from "./executors/workspace";
  *   - database：PostgreSQL / Redis
  *   - workspace：目录、Git 配置、Python 虚拟环境与镜像源
  *   - system：端口进程释放、磁盘清理
+ *   - app：macOS 应用启动/退出（远程控制）
  * 新增动作请在对应领域文件注册（键名不得重复）。
  */
 export const actionExecutors: Record<string, ActionExecutor> = {
@@ -23,4 +25,5 @@ export const actionExecutors: Record<string, ActionExecutor> = {
   ...databaseExecutors,
   ...workspaceExecutors,
   ...systemExecutors,
+  ...appExecutors,
 };

@@ -42,3 +42,6 @@ next-env.d.ts
 
 # graphify 生成产物（AGENTS.md：dirty 属预期，不入库）
 graphify-out/
+
+# ZCode IDE 本地状态
+.zcode/
