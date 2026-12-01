@@ -1,3 +1,11 @@
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import {
+  PROJECT_BLOCKED_ANCESTORS,
+  PROJECT_BUILD_CACHE_NAMES,
+  PROJECT_VENV_NAMES,
+} from "@/lib/cleaner/project-rules";
 import { getBrewInstalled } from "./caches";
 
 /**
@@ -152,4 +160,76 @@ export function validateImageRef(params: Record<string, string> | undefined): st
     throw new Error(`非法镜像引用: ${v ?? "(空)"}`);
   }
   return v;
+}
+
+/** 校验待删除的项目依赖/构建缓存目录：防穿越、防符号链接、防误删源码与 DevDash 自身 */
+export async function validateProjectDepPath(rawPath: string): Promise<string> {
+  const trimmed = rawPath?.trim();
+  if (!trimmed || !path.isAbsolute(trimmed) || trimmed.split(path.sep).includes("..")) {
+    throw new Error(`非法路径: ${rawPath ?? "(空)"}`);
+  }
+
+  const home = path.resolve(os.homedir());
+  const appRoot = path.resolve(/*turbopackIgnore: true*/ process.cwd());
+  const resolved = path.resolve(trimmed);
+
+  if (!resolved.startsWith(home + path.sep)) {
+    throw new Error(`安全限制：只能删除主目录下的项目依赖 (${resolved})`);
+  }
+
+  const relSegments = path.relative(home, resolved).split(path.sep);
+  if (relSegments.length < 2) {
+    throw new Error(`安全限制：禁止直接删除主目录下一级目录 (${resolved})`);
+  }
+
+  if (resolved === appRoot || resolved.startsWith(appRoot + path.sep)) {
+    throw new Error(`安全限制：禁止删除 DevDash 自身运行目录内的依赖 (${resolved})`);
+  }
+
+  let lstat;
+  try {
+    lstat = await fs.lstat(resolved);
+  } catch {
+    throw new Error(`目录不存在或无法访问: ${resolved}`);
+  }
+  if (lstat.isSymbolicLink() || !lstat.isDirectory()) {
+    throw new Error(`安全限制：目标必须是真实目录而非符号链接 (${resolved})`);
+  }
+
+  const baseName = path.basename(resolved);
+  const parentDir = path.dirname(resolved);
+
+  if (baseName === "node_modules") {
+    const parentSegments = path.relative(home, parentDir).split(path.sep);
+    if (parentSegments.some((seg) => PROJECT_BLOCKED_ANCESTORS.has(seg))) {
+      throw new Error(`安全限制：拒绝删除静态资源或 vendor 内的 node_modules (${resolved})`);
+    }
+    return resolved;
+  }
+
+  if (PROJECT_VENV_NAMES.has(baseName)) {
+    try {
+      const cfg = await fs.stat(path.join(resolved, "pyvenv.cfg"));
+      if (!cfg.isFile()) throw new Error("not file");
+      return resolved;
+    } catch {
+      throw new Error(`安全限制：虚拟环境缺少 pyvenv.cfg，拒绝删除 (${resolved})`);
+    }
+  }
+
+  if (baseName === "target") {
+    try {
+      const cargo = await fs.stat(path.join(parentDir, "Cargo.toml"));
+      if (!cargo.isFile()) throw new Error("not file");
+      return resolved;
+    } catch {
+      throw new Error(`安全限制：target 父目录缺少 Cargo.toml，拒绝删除 (${resolved})`);
+    }
+  }
+
+  if (PROJECT_BUILD_CACHE_NAMES.has(baseName)) {
+    return resolved;
+  }
+
+  throw new Error(`安全限制：不支持删除该类型目录 (${baseName})`);
 }

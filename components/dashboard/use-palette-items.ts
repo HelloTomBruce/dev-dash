@@ -15,7 +15,7 @@ interface PaletteArgs {
   copy: (text: string) => void;
   openDrawer: (entry: InventoryMeta) => void;
   openPorts: () => void;
-  openCleaner: () => void;
+  openCleaner: (tab?: "projects" | "caches") => void;
   openDoctor: () => void;
 }
 
@@ -96,11 +96,18 @@ export function usePaletteItems({
       action: openPorts,
     });
     items.push({
+      id: "sys:project-cleaner",
+      label: "项目依赖清理 (~/code)",
+      sub: "扫描并清理过时项目的 node_modules、.venv、target 等磁盘占用",
+      group: "系统与诊断",
+      action: () => openCleaner("projects"),
+    });
+    items.push({
       id: "sys:cleaner",
-      label: "开发磁盘清理助手 (Dev Cleaner)",
+      label: "开发磁盘清理助手 (全局缓存)",
       sub: "扫描并一键清理包管理器临时下载与构建缓存",
       group: "系统与诊断",
-      action: openCleaner,
+      action: () => openCleaner("caches"),
     });
     items.push({
       id: "sys:doctor",

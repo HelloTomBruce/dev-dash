@@ -5,12 +5,12 @@ import { useRouter } from "next/navigation";
 import { ToolCard } from "@/components/tool-card";
 import { InventoryDrawer } from "@/components/inventory-drawer";
 import { PortInspectorDrawer } from "@/components/port-inspector-drawer";
-import { DevCleanerDrawer } from "@/components/dev-cleaner-drawer";
+import { DevCleanerDrawer, type CleanerTab } from "@/components/dev-cleaner-drawer";
 import { DoctorDrawer } from "@/components/doctor-drawer";
 import { RemoteDrawer } from "@/components/remote/remote-drawer";
 import { CommandPalette } from "@/components/command-palette";
 import { CategoryIcon } from "@/components/icons";
-import { PlugsIcon, BroomIcon, StethoscopeIcon, MagnifyingGlassIcon, DownloadSimpleIcon, DeviceMobileIcon } from "@phosphor-icons/react";
+import { PlugsIcon, BroomIcon, TrashIcon, StethoscopeIcon, MagnifyingGlassIcon, DownloadSimpleIcon, DeviceMobileIcon } from "@phosphor-icons/react";
 import { CATEGORY_META, type Category } from "@/lib/detectors/types";
 import { INVENTORY_META, type InventoryMeta } from "@/lib/inventories/meta";
 import { COMMON_ACTIONS, TOOL_ACTIONS, SERVICE_ACTIONS, type ToolActionDef } from "@/lib/actions/meta";
@@ -34,7 +34,7 @@ export default function Home() {
   const router = useRouter();
   const [drawer, setDrawer] = useState<InventoryMeta | null>(null);
   const [portDrawerOpen, setPortDrawerOpen] = useState(false);
-  const [cleanerDrawerOpen, setCleanerDrawerOpen] = useState(false);
+  const [cleanerTab, setCleanerTab] = useState<CleanerTab | null>(null);
   const [doctorDrawerOpen, setDoctorDrawerOpen] = useState(false);
   const [remoteDrawerOpen, setRemoteDrawerOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -69,7 +69,7 @@ export default function Home() {
   const navigate = useCallback((path: string) => router.push(path), [router]);
   const openDrawer = useCallback((entry: InventoryMeta) => setDrawer(entry), []);
   const openPorts = useCallback(() => setPortDrawerOpen(true), []);
-  const openCleaner = useCallback(() => setCleanerDrawerOpen(true), []);
+  const openCleaner = useCallback((tab: CleanerTab = "caches") => setCleanerTab(tab), []);
   const openDoctor = useCallback(() => setDoctorDrawerOpen(true), []);
   const openRemote = useCallback(() => setRemoteDrawerOpen(true), []);
 
@@ -126,7 +126,7 @@ export default function Home() {
             </p>
           )}
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             onClick={() => setPaletteOpen(true)}
             className="flex items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-400 transition-colors hover:border-zinc-500 hover:text-zinc-200"
@@ -141,7 +141,13 @@ export default function Home() {
             <PlugsIcon size={15} weight="regular" /> 端口监控
           </button>
           <button
-            onClick={openCleaner}
+            onClick={() => openCleaner("projects")}
+            className="flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-300 transition-colors hover:border-zinc-500 hover:text-white"
+          >
+            <TrashIcon size={15} weight="regular" /> 依赖清理
+          </button>
+          <button
+            onClick={() => openCleaner("caches")}
             className="flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-300 transition-colors hover:border-zinc-500 hover:text-white"
           >
             <BroomIcon size={15} weight="regular" /> 磁盘清理
@@ -308,9 +314,10 @@ export default function Home() {
       )}
 
       {/* 磁盘清理助手抽屉 */}
-      {cleanerDrawerOpen && (
+      {cleanerTab && (
         <DevCleanerDrawer
-          onClose={() => setCleanerDrawerOpen(false)}
+          initialTab={cleanerTab}
+          onClose={() => setCleanerTab(null)}
           onRefreshParent={() => fetchScan(true)}
         />
       )}

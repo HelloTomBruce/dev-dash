@@ -17,36 +17,51 @@ export interface ResultModalState {
 export function ActionResultModal({
   state,
   onClose,
+  onTaskFinish,
 }: {
   state: ResultModalState;
   onClose: () => void;
+  onTaskFinish?: (task: TaskResult) => void;
 }) {
   const [task, setTask] = useState<TaskResult | null>(null);
   const [taskLoading, setTaskLoading] = useState(false);
+  const onTaskFinishRef = useRef(onTaskFinish);
+  useEffect(() => {
+    onTaskFinishRef.current = onTaskFinish;
+  }, [onTaskFinish]);
 
   // 轮询异步任务状态
   useEffect(() => {
     if (!state.taskId) return;
+    let cancelled = false;
     const poll = async () => {
       setTaskLoading(true);
       try {
-        while (true) {
+        while (!cancelled) {
           const res = await fetch(`/api/tasks?taskId=${state.taskId}`);
-          if (!res.ok) { setTaskLoading(false); return; }
+          if (!res.ok) {
+            if (!cancelled) setTaskLoading(false);
+            return;
+          }
           const t: TaskResult = await res.json();
+          if (cancelled) return;
           setTask(t);
           if (t.status === "done" || t.status === "failed") {
             setTaskLoading(false);
+            onTaskFinishRef.current?.(t);
             return;
           }
-          await new Promise((r) => setTimeout(r, 2000));
+          await new Promise((r) => setTimeout(r, 1500));
         }
       } catch {
-        setTaskLoading(false);
+        if (!cancelled) setTaskLoading(false);
       }
     };
     const id = setTimeout(poll, 0);
-    return () => clearTimeout(id);
+    return () => {
+      cancelled = true;
+      clearTimeout(id);
+    };
   }, [state.taskId]);
 
   // 焦点陷阱 + Escape 关闭
@@ -114,8 +129,15 @@ export function ActionResultModal({
             </div>
           )}
           {task && task.status === "failed" && (
-            <div className="rounded-lg border border-red-500/30 bg-red-950/20 px-4 py-3 text-xs text-red-400">
-              任务失败：{task.error ?? "未知错误"}
+            <div className="space-y-3">
+              <div className="rounded-lg border border-red-500/30 bg-red-950/20 px-4 py-3 text-xs text-red-400">
+                任务失败：{task.error ?? "未知错误"}
+              </div>
+              {task.output && (
+                <pre className="max-h-80 overflow-auto whitespace-pre-wrap rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 font-mono text-[11px] leading-relaxed text-zinc-300">
+                  {task.output}
+                </pre>
+              )}
             </div>
           )}
           {task && task.status === "done" && (
@@ -132,12 +154,19 @@ export function ActionResultModal({
           )}
           {state.result && !state.taskId && (
             <div className="space-y-3">
-              <div>
-                <p className="mb-1 text-[11px] font-medium text-zinc-500">执行的命令</p>
-                <code className="block rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 font-mono text-xs text-zinc-300">
-                  $ {state.result.command}
-                </code>
-              </div>
+              {!state.result.ok && state.result.error && (
+                <div className="rounded-lg border border-red-500/30 bg-red-950/20 px-4 py-3 text-xs text-red-400">
+                  执行失败：{state.result.error}
+                </div>
+              )}
+              {state.result.command && (
+                <div>
+                  <p className="mb-1 text-[11px] font-medium text-zinc-500">执行的命令</p>
+                  <code className="block rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 font-mono text-xs text-zinc-300">
+                    $ {state.result.command}
+                  </code>
+                </div>
+              )}
               {state.result.output && (
                 <div>
                   <p className="mb-1 text-[11px] font-medium text-zinc-500">输出</p>

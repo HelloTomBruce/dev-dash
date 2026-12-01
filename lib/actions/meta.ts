@@ -88,6 +88,7 @@ export const ACTION_META: Record<string, ActionMeta> = {
   // dev cleaner
   "cleaner.clean": { id: "cleaner.clean", label: "清理指定缓存", level: "careful", async: true },
   "cleaner.clean-all": { id: "cleaner.clean-all", label: "一键清理选中缓存", level: "careful", async: true },
+  "cleaner.del-project-deps": { id: "cleaner.del-project-deps", label: "删除项目依赖目录", level: "dangerous", async: true },
   // git
   "git.test-ssh": { id: "git.test-ssh", label: "测试 GitHub SSH 连通性", level: "safe" },
   "git.set-config": { id: "git.set-config", label: "更新 Git 全局配置", level: "careful" },

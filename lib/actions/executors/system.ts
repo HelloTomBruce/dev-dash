@@ -1,4 +1,7 @@
+import fs from "node:fs/promises";
 import { run } from "@/lib/detectors/utils/shell";
+import { invalidateDepSizeCache } from "@/lib/cleaner/projects";
+import { validateProjectDepPath } from "../validators";
 import type { ActionExecutor } from "../types";
 
 /** 系统维护类动作：端口进程释放、磁盘清理 */
@@ -107,6 +110,59 @@ export const systemExecutors: Record<string, ActionExecutor> = {
       command: `clean-all [${targetList.join(", ")}]`,
       output: logs.join("\n"),
       error: hasFail ? "部分清理任务执行时遇到警告或错误，详见输出" : null,
+      durationMs: Date.now() - start,
+    };
+  },
+
+  "cleaner.del-project-deps": async (p) => {
+    const start = Date.now();
+    const raw = p?.paths?.trim();
+    if (!raw) {
+      throw new Error("参数错误：必须提供待删除的目录路径列表");
+    }
+
+    let rawPaths: string[];
+    try {
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) throw new Error("paths 必须是 JSON 数组");
+      rawPaths = parsed.filter((item): item is string => typeof item === "string" && item.trim().length > 0);
+    } catch {
+      rawPaths = raw.split("\n").map((s) => s.trim()).filter(Boolean);
+    }
+
+    const uniquePaths = Array.from(new Set(rawPaths));
+    if (uniquePaths.length === 0) {
+      throw new Error("参数错误：待删除路径列表为空");
+    }
+
+    const validatedPaths: string[] = [];
+    for (const rp of uniquePaths) {
+      validatedPaths.push(await validateProjectDepPath(rp));
+    }
+
+    const logs: string[] = [];
+    const deleted: string[] = [];
+    let failCount = 0;
+
+    for (const targetPath of validatedPaths) {
+      try {
+        await fs.rm(targetPath, { recursive: true, force: true });
+        deleted.push(targetPath);
+        logs.push(`✓ 已删除: ${targetPath}`);
+      } catch (err) {
+        failCount++;
+        logs.push(`✗ 删除失败 (${targetPath}): ${err}`);
+      }
+    }
+
+    invalidateDepSizeCache(deleted);
+
+    return {
+      ok: failCount === 0,
+      actionId: "cleaner.del-project-deps",
+      command: `rm -rf (${validatedPaths.length} 个项目依赖目录)`,
+      output: `共处理 ${validatedPaths.length} 项，成功 ${deleted.length} 项${failCount > 0 ? `，失败 ${failCount} 项` : ""}\n\n${logs.join("\n")}`,
+      error: failCount > 0 ? `有 ${failCount} 个目录删除失败，详见输出` : null,
       durationMs: Date.now() - start,
     };
   },
