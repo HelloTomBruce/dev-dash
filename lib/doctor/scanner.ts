@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
 import { getLoginPath, resetLoginPath, runArgs, extractVersion } from "@/lib/detectors/utils/shell";
+import { identifyPathSource } from "@/lib/detectors/utils/source";
 
 export interface PathEntry {
   index: number;
@@ -46,29 +47,6 @@ export interface DoctorScanResult {
   paths: PathEntry[];
   shadowedBinaries: BinaryShadow[];
   suggestions: DoctorSuggestion[];
-}
-
-/** 识别 PATH 路径来源 */
-function identifyPathSource(p: string): string {
-  const norm = p.replace(/\/+$/, "");
-  if (norm.startsWith("/opt/homebrew") || norm.startsWith("/usr/local/Homebrew")) return "Homebrew";
-  if (norm.includes(".nvm")) return "NVM (Node)";
-  if (norm.includes(".pyenv")) return "Pyenv (Python)";
-  if (norm.includes(".local/bin")) return "User Local (~/.local/bin)";
-  if (norm.includes(".cargo/bin")) return "Cargo (Rust)";
-  if (norm.includes("go/bin")) return "Go (GOPATH)";
-  if (norm.includes(".npm-global") || norm.includes("npm/bin")) return "npm 全局";
-  if (norm.includes("pnpm")) return "pnpm 全局";
-  if (norm.includes(".opencode")) return "OpenCode";
-  if (norm.includes(".gemini") || norm.includes("antigravity")) return "Antigravity";
-  if (norm.includes("/usr/local/bin")) return "Local Bin (/usr/local/bin)";
-  if (norm.includes("cryptex")) return "macOS Cryptex (系统扩展)";
-  if (norm.startsWith("/pkg/env")) return "环境全局包 (/pkg/env)";
-  if (norm.startsWith("/System") || norm.startsWith("/usr/bin") || norm.startsWith("/bin") || norm.startsWith("/usr/sbin") || norm.startsWith("/sbin")) {
-    return "macOS 系统";
-  }
-  if (norm.includes("/var/folders/") || norm.includes("/tmp/")) return "临时会话 PATH";
-  return "用户自定义";
 }
 
 /** 识别二进制来源 */

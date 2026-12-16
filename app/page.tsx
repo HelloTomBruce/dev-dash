@@ -7,10 +7,11 @@ import { InventoryDrawer } from "@/components/inventory-drawer";
 import { PortInspectorDrawer } from "@/components/port-inspector-drawer";
 import { DevCleanerDrawer, type CleanerTab } from "@/components/dev-cleaner-drawer";
 import { DoctorDrawer } from "@/components/doctor-drawer";
+import { EnvFilesDrawer } from "@/components/envfiles-drawer";
 import { RemoteDrawer } from "@/components/remote/remote-drawer";
 import { CommandPalette } from "@/components/command-palette";
 import { CategoryIcon } from "@/components/icons";
-import { PlugsIcon, BroomIcon, TrashIcon, StethoscopeIcon, MagnifyingGlassIcon, DownloadSimpleIcon, DeviceMobileIcon } from "@phosphor-icons/react";
+import { PlugsIcon, BroomIcon, TrashIcon, StethoscopeIcon, MagnifyingGlassIcon, DownloadSimpleIcon, DeviceMobileIcon, FileCodeIcon } from "@phosphor-icons/react";
 import { CATEGORY_META, type Category } from "@/lib/detectors/types";
 import { INVENTORY_META, type InventoryMeta } from "@/lib/inventories/meta";
 import { COMMON_ACTIONS, TOOL_ACTIONS, SERVICE_ACTIONS, type ToolActionDef } from "@/lib/actions/meta";
@@ -36,6 +37,7 @@ export default function Home() {
   const [portDrawerOpen, setPortDrawerOpen] = useState(false);
   const [cleanerTab, setCleanerTab] = useState<CleanerTab | null>(null);
   const [doctorDrawerOpen, setDoctorDrawerOpen] = useState(false);
+  const [envFilesDrawerOpen, setEnvFilesDrawerOpen] = useState(false);
   const [remoteDrawerOpen, setRemoteDrawerOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
 
@@ -71,6 +73,7 @@ export default function Home() {
   const openPorts = useCallback(() => setPortDrawerOpen(true), []);
   const openCleaner = useCallback((tab: CleanerTab = "caches") => setCleanerTab(tab), []);
   const openDoctor = useCallback(() => setDoctorDrawerOpen(true), []);
+  const openEnvFiles = useCallback(() => setEnvFilesDrawerOpen(true), []);
   const openRemote = useCallback(() => setRemoteDrawerOpen(true), []);
 
   const paletteItems = usePaletteItems({
@@ -157,6 +160,12 @@ export default function Home() {
             className="flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-300 transition-colors hover:border-zinc-500 hover:text-white"
           >
             <StethoscopeIcon size={15} weight="regular" /> 环境体检
+          </button>
+          <button
+            onClick={openEnvFiles}
+            className="flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-300 transition-colors hover:border-zinc-500 hover:text-white"
+          >
+            <FileCodeIcon size={15} weight="regular" /> 环境文件
           </button>
           <button
             onClick={openRemote}
@@ -327,6 +336,11 @@ export default function Home() {
         <DoctorDrawer
           onClose={() => setDoctorDrawerOpen(false)}
         />
+      )}
+
+      {/* 环境变量文件维护抽屉 */}
+      {envFilesDrawerOpen && (
+        <EnvFilesDrawer onClose={() => setEnvFilesDrawerOpen(false)} />
       )}
 
       {/* 远程控制设置抽屉 */}

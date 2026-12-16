@@ -26,6 +26,10 @@ export const ACTION_META: Record<string, ActionMeta> = {
   "container.image-rm": { id: "container.image-rm", label: "删除镜像", level: "dangerous" },
   // 通用
   "tool.open-dir": { id: "tool.open-dir", label: "打开所在目录", level: "safe" },
+  // 环境文件维护
+  "envfile.read": { id: "envfile.read", label: "查看环境文件内容", level: "safe" },
+  "envfile.removeLine": { id: "envfile.removeLine", label: "精确删除配置行（自动备份）", level: "dangerous" },
+  "envfile.pathsDRemoveCommand": { id: "envfile.pathsDRemoveCommand", label: "生成 paths.d 清理命令（需手动执行）", level: "safe" },
   // brew
   "brew.update": { id: "brew.update", label: "brew update", level: "careful" },
   "brew.upgrade-all": { id: "brew.upgrade-all", label: "升级所有 formula", level: "careful", async: true },

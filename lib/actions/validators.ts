@@ -13,6 +13,10 @@ import { getBrewInstalled } from "./caches";
  *
  * 所有动作参数都必须经过这里的严格校验（正则白名单 / 枚举 / 动态已装清单），
  * 只有校验通过的值才允许拼进命令模板，杜绝命令注入。
+ *
+ * 例外说明：环境文件维护动作（envfile.*）的路径校验内聚在
+ * `lib/envfiles/maintenance.ts`（assertManagedPath 受管清单 + removeRcLine
+ * 行号/整行原文三重防错），不经过本文件——校验逻辑与领域解析强耦合，就地维护。
  */
 
 /** brew services 允许操作的 formula 白名单 */

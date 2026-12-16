@@ -102,6 +102,26 @@ npm run dev                # 默认端口 3100
 
 其他工具访问 `/tools/<id>` 显示通用兜底页。新增详情页 = `app/api/tools/<id>/route.ts`（数据接口）+ `components/panels/<id>-panel.tsx`（面板组件）+ `DETAIL_PAGES` 注册 id。面板通用件在 `components/panels/shared.tsx`（useActionRunner / InfoCard / PanelButton）。
 
+### 环境变量文件维护（P9）
+首页头部「环境文件」打开抽屉，盘点本机所有 PATH 注入源文件，看清"哪个文件维护了什么、谁在重复注入"：
+
+- **注入源文件** Tab：`/etc/paths`、`/etc/paths.d/*`、`~/.zshenv/.zprofile/.zshrc/.zlogin`、`/etc/z*`（存在才列）。每条注入语句解析出行号、原文、展开后的目录、注入方向（前插/追加）、机制（export PATH / brew shellenv / source cargo env / path_helper）与安装器署名注释（如 `#Added by Antigravity CLI installer`）
+- **PATH 条目** Tab：跨文件聚合视角，每个目录被哪些文件注入了几次；失效（红）/ 跨文件重复（黄）/ 悬空软链接高亮
+- **问题与建议** Tab：失效条目、重复注入、悬空链接、依赖运行时变量的语句；paths.d 类问题一键复制 `sudo rm` 命令
+
+维护动作（走动作白名单网关）：
+
+| 动作 | 级别 | 行为 |
+|------|------|------|
+| `envfile.read` | safe | 只读返回带行号内容 |
+| `envfile.removeLine` | dangerous | 用户 rc 精确删行：受管清单校验 → 行号范围 → 整行原文精确匹配（文件已变化即拒绝），删除前整文件备份到 `~/.dev-dash-backups/` |
+| `envfile.pathsDRemoveCommand` | safe | 生成 `sudo rm` 清理命令供复制，**sudo 永不代跑** |
+
+API：`GET /api/envfiles`（`lib/envfiles/scanner.ts` 扫描 + `aggregate.ts` 聚合）。
+
+- **路径校验入口**：`lib/envfiles/maintenance.ts`（`assertManagedPath` 受管清单），envfile.* 动作不经过 `validators.ts`（域内耦合，见 validators.ts 顶部说明）
+- **测试**：`npm run test:envfiles`（固化冒烟用例：解析边界 / 聚合判重 / 删行防错与备份，fixture 全落在 tmpdir 不触碰真实 rc）
+
 ### 其他
 - 来源识别：brew / nvm / pyenv / rustup / npm-global / system / manual…
 - 版本展示 + 一键复制路径，清单列表点击复制 `name@version`
@@ -143,6 +163,8 @@ npm run dev                # 默认端口 3100
   │         └─ 每个工具一个 Detector（commandDetector 工厂 / 自定义）
   └─ GET /api/inventory?id=npm-global   已装清单（按需 + 60s 缓存）
        └─ lib/inventories/providers.ts
+  └─ GET /api/envfiles            环境变量注入源扫描与聚合（lib/envfiles/）
+       └─ scanner.ts 文件盘点解析 → aggregate.ts 条目↔来源双向映射
 ```
 
 ### 添加新工具
@@ -192,3 +214,4 @@ commandDetector({
 - [x] P8：手机远程控制（配对令牌 + 全局鉴权代理 + /remote 移动端页面 + macOS 应用启停）
 - [x] P7d：Git 专属深度面板 (`/tools/git`)：本地仓库雷达、SSH 密钥管理与全局配置
 - [x] P7e：Python 多环境深度面板 (`/tools/python`) 与虚拟环境集中清理
+- [x] P9：环境变量文件维护（注入源盘点 / 失效与重复诊断 / rc 精确删行 + 自动备份 / paths.d 清理命令生成）

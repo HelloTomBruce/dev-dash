@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start -p 3100 -H 127.0.0.1",
     "start:remote": "next start -p 3100 -H 0.0.0.0",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:envfiles": "node --experimental-strip-types scripts/envfiles-smoke.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
