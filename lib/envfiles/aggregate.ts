@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import { identifyPathSource } from "../detectors/utils/source.ts";
 import { scanEnvFiles, toDisplayPath } from "./scanner.ts";
+import { normalizeEntry } from "./normalize.ts";
 import type {
   EntryOccurrence,
   EnvEntrySuggestion,
@@ -62,12 +63,8 @@ async function checkPathStatus(entry: string): Promise<PathStatus> {
   return status;
 }
 
-/** 去重键：忽略尾部斜杠并小写化（macOS 默认 APFS 大小写不敏感，UI 查找侧共用保证键一致；展示仍用首次原始拼写） */
-export function normalizeEntry(entry: string): string {
-  const trimmed = entry.replace(/\/+$/, "").toLowerCase();
-  return trimmed || "/";
-}
-
+/** 客户端请从 ./normalize.ts 导入（本模块含 node:fs，不可进浏览器 chunk） */
+export { normalizeEntry };
 /**
  * 扫描 + 聚合：产出「PATH 条目 ↔ 来源文件」双向映射与问题建议。
  * opts.pathsDDir 仅用于测试注入。

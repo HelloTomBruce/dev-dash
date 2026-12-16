@@ -17,7 +17,7 @@ import {
   LockIcon,
   QuestionIcon,
 } from "@phosphor-icons/react";
-import { normalizeEntry } from "@/lib/envfiles/aggregate";
+import { normalizeEntry } from "@/lib/envfiles/normalize";
 import type { EnvEntrySuggestion, EnvFileInfo, EnvFilesAnalysisResult, PathEntryReport } from "@/lib/envfiles/types";
 import { useModalA11y } from "@/components/ui/use-focus-trap";
 
